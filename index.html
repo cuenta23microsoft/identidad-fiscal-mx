@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Identidad Fiscal MX Pro</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+:root{
+  --azul:#0A2A6E;--azul2:#0D3589;--azul3:#E3F2FD;--azulbtn:#1565C0;
+  --verde:#1B5E20;--verde2:#E8F5E9;--verdebtn:#2E7D32;
+  --gris:#546E7A;--gris2:#F5F5F5;--gris3:#ECEFF1;
+  --blanco:#fff;--texto:#212121;--borde:#CFD8DC;
+  --rojo:#B71C1C;--naranja:#E65100;
+}
+body{background:var(--gris2);min-height:100vh}
+/* HEADER */
+.hdr{background:var(--azul);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.hdr-title{font-size:15px;font-weight:700}
+.btn-salir{background:var(--azul2);color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer}
+/* TABS */
+.tabs{display:flex;background:var(--gris3);border-bottom:1px solid var(--borde);position:sticky;top:49px;z-index:99}
+.tab{flex:1;padding:11px 4px;text-align:center;font-size:13px;font-weight:600;color:var(--gris);cursor:pointer;border-bottom:3px solid transparent;transition:.2s}
+.tab.active{color:var(--azul);border-bottom:3px solid var(--azul);background:#fff}
+/* PANTALLAS */
+.screen{display:none;padding:12px}
+.screen.active{display:block}
+/* LOGIN */
+.login-wrap{min-height:100vh;background:var(--azul);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.login-card{background:#fff;border-radius:16px;padding:28px 24px;width:100%;max-width:380px}
+.login-logo{text-align:center;margin-bottom:20px}
+.login-logo .flag{font-size:44px}
+.login-logo h2{color:var(--azul);font-size:18px;margin-top:8px}
+.login-logo p{color:var(--gris);font-size:12px;margin-top:4px}
+/* SECCIONES */
+.sec-bar{padding:7px 14px;font-size:12px;font-weight:700;color:#fff;border-radius:4px 4px 0 0}
+.sec-bar.azul{background:var(--azul)}
+.sec-bar.verde{background:var(--verde)}
+.card{background:#fff;border-radius:0 0 8px 8px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+/* CAMPOS */
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--gris);margin-bottom:4px}
+.field input,.field select{width:100%;padding:10px 12px;border:1px solid var(--borde);border-radius:8px;font-size:14px;color:var(--texto);background:#F8F9FA;outline:none;transition:.2s}
+.field input:focus,.field select:focus{border-color:var(--azulbtn);box-shadow:0 0 0 2px rgba(21,101,192,.15)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* RESULTADOS */
+.res-card{border-radius:8px;padding:12px 14px;margin-bottom:8px;border:1px solid}
+.res-card.curp{background:var(--azul3);border-color:#90CAF9}
+.res-card.rfc{background:var(--verde2);border-color:#A5D6A7}
+.res-card .res-lbl{font-size:11px;font-weight:700;margin-bottom:3px}
+.res-card.curp .res-lbl{color:var(--azul)}
+.res-card.rfc .res-lbl{color:var(--verde)}
+.res-card .res-val{font-size:16px;font-weight:700;letter-spacing:1px;word-break:break-all}
+.res-card.curp .res-val{color:var(--azul)}
+.res-card.rfc .res-val{color:var(--verde)}
+/* BOTONES */
+.btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px}
+.btn{border:none;border-radius:8px;padding:12px 8px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;gap:5px}
+.btn:active{opacity:.85;transform:scale(.97)}
+.btn.calc{background:var(--azulbtn)}
+.btn.nuevo{background:var(--gris)}
+.btn.guard{background:var(--verdebtn)}
+.btn.full{grid-column:1/-1}
+/* LISTA REGISTROS */
+.search-bar{display:flex;gap:8px;margin-bottom:10px}
+.search-bar input{flex:1;padding:10px 12px;border:1px solid var(--borde);border-radius:24px;font-size:13px;background:#fff;outline:none}
+.search-bar input:focus{border-color:var(--azulbtn)}
+.acciones{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.btn-sm{border:none;border-radius:6px;padding:7px 12px;font-size:12px;font-weight:600;color:#fff;cursor:pointer}
+.btn-sm.verde{background:var(--verdebtn)}
+.btn-sm.azul{background:var(--azulbtn)}
+.reg-item{background:#fff;border-radius:8px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.08);display:flex;align-items:flex-start;gap:10px}
+.reg-av{width:38px;height:38px;border-radius:19px;background:var(--azul);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.reg-info{flex:1;min-width:0}
+.reg-name{font-size:14px;font-weight:700;color:var(--texto)}
+.reg-curp{font-size:11px;color:var(--azulbtn);margin-top:2px;letter-spacing:.5px}
+.reg-rfc{font-size:11px;color:var(--verdebtn);letter-spacing:.5px}
+.reg-fecha{font-size:10px;color:var(--gris);margin-top:2px}
+.reg-btns{display:flex;gap:6px;flex-direction:column}
+.ico-btn{border:none;border-radius:6px;padding:6px 8px;cursor:pointer;font-size:14px}
+.ico-btn.edit{background:#FFF3E0;color:var(--naranja)}
+.ico-btn.del{background:#FFEBEE;color:var(--rojo)}
+.empty{text-align:center;padding:40px 20px;color:var(--gris)}
+.empty .ico{font-size:48px;margin-bottom:8px}
+/* LOGIN */
+.login-field{margin-bottom:14px}
+.login-field label{display:block;font-size:12px;font-weight:700;color:var(--gris);margin-bottom:5px}
+.login-field input{width:100%;padding:11px 14px;border:1px solid var(--borde);border-radius:8px;font-size:15px;outline:none}
+.login-field input:focus{border-color:var(--azulbtn)}
+.btn-login{width:100%;background:var(--azul);color:#fff;border:none;border-radius:8px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;margin-top:6px}
+.error-msg{color:var(--rojo);font-size:12px;text-align:center;margin-top:6px;min-height:18px}
+.contador{font-size:11px;color:var(--gris);padding:4px 2px;margin-bottom:6px}
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#323232;color:#fff;padding:10px 20px;border-radius:24px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:.3s;white-space:nowrap}
+.toast.show{opacity:1}
+.toast.ok{background:var(--verdebtn)}
+.toast.err{background:var(--rojo)}
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:16px 16px 0 0;padding:20px;width:100%;max-width:500px;animation:slideup .25s ease}
+@keyframes slideup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal h3{font-size:15px;font-weight:700;color:var(--texto);margin-bottom:14px}
+.modal-btns{display:flex;gap:8px;margin-top:14px}
+.modal-btns button{flex:1;border:none;border-radius:8px;padding:11px;font-size:13px;font-weight:700;cursor:pointer}
+.modal-btns .cancel{background:var(--gris3);color:var(--texto)}
+.modal-btns .confirm{background:var(--rojo);color:#fff}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="loginWrap" class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="flag">🇲🇽</div>
+      <h2>Identidad Fiscal MX Pro</h2>
+      <p>Sistema de Generación CURP & RFC</p>
+    </div>
+    <div id="loginForm">
+      <div class="login-field">
+        <label id="lblPass">Contraseña</label>
+        <input type="password" id="inPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div id="wrapPass2" class="login-field" style="display:none">
+        <label>Confirmar contraseña</label>
+        <input type="password" id="inPass2" placeholder="••••••••">
+      </div>
+      <div class="error-msg" id="loginErr"></div>
+      <button class="btn-login" id="btnLogin" onclick="doLogin()">Ingresar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="appWrap" style="display:none">
+  <div class="hdr">
+    <span class="hdr-title">🇲🇽 Identidad Fiscal MX Pro</span>
+    <button class="btn-salir" onclick="cerrarSesion()">⏻ Salir</button>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('captura',this)">📝 Captura</div>
+    <div class="tab" onclick="showTab('registros',this)">🗄️ Registros</div>
+  </div>
+
+  <!-- TAB CAPTURA -->
+  <div id="tab-captura" class="screen active">
+    <div class="sec-bar azul">  Datos Personales</div>
+    <div class="card">
+      <div class="field"><label>Nombre(s)</label><input id="fNom" type="text" placeholder="Ej: Gloria" autocomplete="off"></div>
+      <div class="row2">
+        <div class="field"><label>Apellido Paterno</label><input id="fPat" type="text" placeholder="Ej: Reyes" autocomplete="off"></div>
+        <div class="field"><label>Apellido Materno</label><input id="fMat" type="text" placeholder="Ej: Pérez" autocomplete="off"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Fecha Nacimiento</label><input id="fFec" type="text" placeholder="ddmmaaaa" maxlength="10" inputmode="numeric" oninput="fmtFecha(this)"></div>
+        <div class="field"><label>Sexo</label>
+          <select id="fSex">
+            <option value="Hombre">Hombre</option>
+            <option value="Mujer">Mujer</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Entidad Federativa</label>
+        <select id="fEst"></select>
+      </div>
+    </div>
+
+    <div class="sec-bar verde">  Resultados</div>
+    <div class="card">
+      <div class="res-card curp">
+        <div class="res-lbl">CURP</div>
+        <div class="res-val" id="resCURP">—</div>
+      </div>
+      <div class="res-card rfc">
+        <div class="res-lbl">RFC</div>
+        <div class="res-val" id="resRFC">—</div>
+      </div>
+      <div class="btns">
+        <button class="btn calc" onclick="calcular()">⚡ Calcular</button>
+        <button class="btn nuevo" onclick="nuevo()">📄 Nuevo</button>
+        <button class="btn guard" onclick="guardar()">💾 Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB REGISTROS -->
+  <div id="tab-registros" class="screen">
+    <div class="search-bar">
+      <input type="text" id="busInput" placeholder="🔍 Buscar nombre, CURP, RFC..." oninput="buscar()" autocomplete="off">
+    </div>
+    <div class="acciones">
+      <button class="btn-sm azul" onclick="cargarLista()">🔄 Todos</button>
+      <button class="btn-sm verde" onclick="exportarCSV()">📤 Exportar CSV</button>
+      <button class="btn-sm" style="background:var(--gris)" onclick="respaldar()">💾 Respaldar</button>
+      <button class="btn-sm" style="background:var(--naranja)" onclick="restaurar()">📥 Restaurar</button>
+    </div>
+    <div class="contador" id="contador"></div>
+    <div id="listaReg"></div>
+  </div>
+</div>
+
+<!-- MODAL ELIMINAR -->
+<div class="modal-bg" id="modalElim">
+  <div class="modal">
+    <h3>🗑 Eliminar registro</h3>
+    <p id="modalMsg" style="font-size:13px;color:var(--gris)"></p>
+    <div class="modal-btns">
+      <button class="cancel" onclick="closeModal()">Cancelar</button>
+      <button class="confirm" id="btnConfirmElim">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- INPUT RESTAURAR -->
+<input type="file" id="fileRestore" accept=".json" style="display:none" onchange="doRestaurar(this)">
+
+<script>
+// ============================================================
+// STORAGE (IndexedDB via localStorage fallback)
+// ============================================================
+const DB_KEY   = 'ifmx_db';
+const PASS_KEY = 'ifmx_pass';
+
+function getDB(){
+  try{ return JSON.parse(localStorage.getItem(DB_KEY)) || []; }
+  catch{ return []; }
+}
+function saveDB(data){ localStorage.setItem(DB_KEY, JSON.stringify(data)); }
+function getPass(){ return localStorage.getItem(PASS_KEY) || ''; }
+function savePass(h){ localStorage.setItem(PASS_KEY, h); }
+
+// ============================================================
+// SHA-256
+// ============================================================
+async function sha256(msg){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+// ============================================================
+// LOGIN
+// ============================================================
+let intentos = 0;
+
+window.onload = function(){
+  poblarEstados();
+  const pass = getPass();
+  if(!pass){
+    document.getElementById('lblPass').textContent = 'Nueva contraseña (mín. 4 caracteres)';
+    document.getElementById('wrapPass2').style.display = 'block';
+    document.getElementById('btnLogin').textContent = 'Crear contraseña';
+  }
+};
+
+async function doLogin(){
+  const p1 = document.getElementById('inPass').value;
+  const p2 = document.getElementById('inPass2').value;
+  const err = document.getElementById('loginErr');
+  const guardado = getPass();
+
+  if(!guardado){
+    if(p1.length < 4){ err.textContent='Mínimo 4 caracteres'; return; }
+    if(p1 !== p2){ err.textContent='Las contraseñas no coinciden'; return; }
+    savePass(await sha256(p1));
+    mostrarApp();
+  } else {
+    const h = await sha256(p1);
+    if(h === guardado){
+      intentos = 0;
+      mostrarApp();
+    } else {
+      intentos++;
+      const r = 5 - intentos;
+      err.textContent = r <= 0
+        ? 'Demasiados intentos. Recarga la página.'
+        : `Contraseña incorrecta — intentos restantes: ${r}`;
+      document.getElementById('inPass').value = '';
+    }
+  }
+}
+
+function mostrarApp(){
+  document.getElementById('loginWrap').style.display = 'none';
+  document.getElementById('appWrap').style.display = 'block';
+  cargarLista();
+}
+
+function cerrarSesion(){
+  document.getElementById('loginWrap').style.display = 'flex';
+  document.getElementById('appWrap').style.display = 'none';
+  document.getElementById('inPass').value = '';
+  document.getElementById('loginErr').textContent = '';
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function showTab(name, el){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  el.classList.add('active');
+  if(name==='registros') cargarLista();
+}
+
+// ============================================================
+// ESTADOS
+// ============================================================
+const ESTADOS = [
+  'AGUASCALIENTES','BAJA CALIFORNIA','BAJA CALIFORNIA SUR','CAMPECHE',
+  'CHIAPAS','CHIHUAHUA','CIUDAD DE MEXICO','COAHUILA','COLIMA',
+  'DISTRITO FEDERAL','DURANGO','ESTADO DE MEXICO','EXTRANJERO',
+  'GUANAJUATO','GUERRERO','HIDALGO','JALISCO','MEXICO','MICHOACAN',
+  'MORELOS','NACIDO EN EL EXTRANJERO','NAYARIT','NUEVO LEON','OAXACA',
+  'PUEBLA','QUERETARO','QUINTANA ROO','SAN LUIS POTOSI','SINALOA',
+  'SONORA','TABASCO','TAMAULIPAS','TLAXCALA','VERACRUZ','YUCATAN','ZACATECAS'
+];
+
+function poblarEstados(){
+  const sel = document.getElementById('fEst');
+  ESTADOS.forEach(e=>{
+    const o = document.createElement('option');
+    o.value = e; o.textContent = e;
+    if(e==='CIUDAD DE MEXICO') o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+// ============================================================
+// AUTOFORMATO FECHA
+// ============================================================
+function fmtFecha(inp){
+  let d = inp.value.replace(/\D/g,'').substring(0,8);
+  if(d.length<=2)      inp.value = d;
+  else if(d.length<=4) inp.value = d.substring(0,2)+'/'+d.substring(2);
+  else                  inp.value = d.substring(0,2)+'/'+d.substring(2,4)+'/'+d.substring(4);
+}
+
+// ============================================================
+// LOGICA CURP / RFC
+// ============================================================
+const DIC_ESTADO = {
+  'AGUASCALIENTES':'AS','BAJA CALIFORNIA':'BC','BAJA CALIFORNIA SUR':'BS',
+  'CAMPECHE':'CC','COAHUILA':'CL','COLIMA':'CM','CHIAPAS':'CS','CHIHUAHUA':'CH',
+  'CIUDAD DE MEXICO':'DF','DISTRITO FEDERAL':'DF','DURANGO':'DG','GUANAJUATO':'GT',
+  'GUERRERO':'GR','HIDALGO':'HG','JALISCO':'JC','MEXICO':'MC','ESTADO DE MEXICO':'MC',
+  'MICHOACAN':'MN','MORELOS':'MS','NAYARIT':'NT','NUEVO LEON':'NL','OAXACA':'OC',
+  'PUEBLA':'PL','QUERETARO':'QT','QUINTANA ROO':'QR','SAN LUIS POTOSI':'SP',
+  'SINALOA':'SL','SONORA':'SR','TABASCO':'TC','TAMAULIPAS':'TS','TLAXCALA':'TL',
+  'VERACRUZ':'VZ','YUCATAN':'YN','ZACATECAS':'ZS','EXTRANJERO':'NE',
+  'NACIDO EN EL EXTRANJERO':'NE'
+};
+
+function limpiar(txt){
+  if(!txt) return '';
+  const a=['Á','É','Í','Ó','Ú','Ü','Ñ','á','é','í','ó','ú','ü','ñ'];
+  const b=['A','E','I','O','U','U','N','A','E','I','O','U','U','N'];
+  txt = txt.trim().toUpperCase();
+  a.forEach((c,i)=>{ txt=txt.replaceAll(c,b[i]); });
+  return txt;
+}
+
+function normSexo(s){
+  s=limpiar(s);
+  if(s==='HOMBRE'||s==='H') return 'H';
+  if(s==='MUJER' ||s==='M') return 'M';
+  return '';
+}
+
+function normEstado(e){ return DIC_ESTADO[limpiar(e)] || limpiar(e); }
+function esVocal(l){ return 'AEIOU'.includes(l); }
+
+function primeraVocalInt(txt){
+  for(let i=1;i<txt.length;i++) if(esVocal(txt[i])) return txt[i];
+  return 'X';
+}
+
+function consonanteInt(txt){
+  if(!txt) return 'X';
+  for(let i=1;i<txt.length;i++) if(!esVocal(txt[i])) return txt[i];
+  return 'X';
+}
+
+function curpValor(ch){
+  const t='0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+  const i=t.indexOf(ch);
+  return i>=0?i:0;
+}
+
+function generarCURP(nom,pat,mat,fecStr,sexo,estado){
+  nom=limpiar(nom); pat=limpiar(pat); mat=limpiar(mat);
+  sexo=normSexo(sexo); estado=normEstado(estado);
+  if(!pat) return 'Apellido requerido';
+  if(!sexo) return 'Sexo inválido';
+  const p=fecStr.split('/');
+  if(p.length!==3) return 'Fecha inválida';
+  const d=p[0].padStart(2,'0'), m=p[1].padStart(2,'0'), a=p[2];
+  if(!d||!m||!a||a.length!==4) return 'Fecha inválida';
+  const yy=a.substring(2), anio=parseInt(a);
+  let base = pat[0]+primeraVocalInt(pat)+
+             (mat?mat[0]:'X')+(nom?nom[0]:'X')+
+             yy+m+d+sexo+estado+
+             consonanteInt(pat)+consonanteInt(mat)+consonanteInt(nom);
+  base += anio<2000?'0':'A';
+  let suma=0;
+  for(let i=0;i<base.length;i++) suma+=curpValor(base[i])*(19-(i+1));
+  return base+((10-(suma%10))%10);
+}
+
+function rfcFiltrar(nom,pat,mat){
+  nom=limpiar(nom); pat=limpiar(pat); mat=limpiar(mat);
+  ['.',',','DE ','DEL ','LA ','LOS ','LAS ','Y ','MC ','MAC ','VON ','VAN '].forEach(p=>{
+    nom=nom.replaceAll(p,''); pat=pat.replaceAll(p,''); mat=mat.replaceAll(p,'');
+  });
+  if(nom.includes(' ')) ['JOSE ','MARIA ','J ','MA '].forEach(p=>{ nom=nom.replaceAll(p,''); });
+  return [nom.trim(),pat.trim(),mat.trim()];
+}
+
+const PROHIBIDAS='BUEI*BUEY*CACA*CACO*CAGA*CAGO*CAKA*CAKO*COGE*COJA*KOGE*KOJO*KAKA*KULO*MAME*MAMO*MEAR*MEAS*MEON*MION*COJE*COJI*COJO*CULO*FETO*GUEY*JOTO*KACA*KACO*KAGA*KAGO*MOCO*MULA*PEDA*PEDO*PENE*PUTA*PUTO*QULO*RATA*RUIN*';
+
+function quitaProhibidas(r){
+  if(PROHIBIDAS.includes(r.substring(0,4)+'*')) r=r.substring(0,3)+'X'+r.substring(4);
+  return r;
+}
+
+function homoclave(nom,pat,mat){
+  const comp=pat+' '+mat+' '+nom;
+  const chars='123456789ABCDEFGHIJKLMNPQRSTUVWXYZ';
+  let cad='0';
+  for(const ch of comp){
+    if(ch===' '||ch==='-') cad+='00';
+    else if(ch==='Ñ'||ch==='Ü') cad+='10';
+    else if(ch>='A'&&ch<='I') cad+=(ch.charCodeAt(0)-54).toString();
+    else if(ch>='J'&&ch<='R') cad+=(ch.charCodeAt(0)-53).toString();
+    else if(ch>='S'&&ch<='Z') cad+=(ch.charCodeAt(0)-51).toString();
+    else if(/[0-9]/.test(ch)) cad+=ch.padStart(2,'0');
+  }
+  let s=0;
+  for(let i=0;i<cad.length-1;i++) s+=parseInt(cad.substring(i,i+2))*parseInt(cad[i+1]);
+  const ss=s.toString();
+  const t=parseInt(ss.length>=3?ss.substring(ss.length-3):ss);
+  return chars[Math.floor(t/34)]+chars[t%34];
+}
+
+function digitoRFC(rfc){
+  const chars='0123456789ABCDEFGHIJKLMN&OPQRSTUVWXYZ*';
+  let suma=0;
+  for(let i=0;i<rfc.length;i++){
+    const ch=rfc[i]===' '?'*':rfc[i];
+    const idx=chars.indexOf(ch);
+    if(idx>=0) suma+=idx*(13-i);
+  }
+  if(suma%11===0) return '0';
+  const dv=11-(suma%11);
+  return dv>9?'A':dv.toString();
+}
+
+function generarRFC(nom,pat,mat,fecStr){
+  nom=limpiar(nom); pat=limpiar(pat); mat=limpiar(mat);
+  const p=fecStr.split('/');
+  if(p.length!==3) return 'Fecha inválida';
+  const strFecha=p[2].substring(2)+p[1].padStart(2,'0')+p[0].padStart(2,'0');
+  const [n,pp,m]=rfcFiltrar(nom,pat,mat);
+  let rfc;
+  if(pp&&m) rfc=pp[0]+primeraVocalInt(pp)+(m?m[0]:'X')+(n?n[0]:'X')+strFecha;
+  else rfc=(pp+m+n).substring(0,4)+strFecha;
+  rfc=quitaProhibidas(rfc);
+  rfc+=homoclave(nom,pat,mat);
+  return rfc+digitoRFC(rfc);
+}
+
+// ============================================================
+// ACCIONES CAPTURA
+// ============================================================
+let editId = null;
+let curpCalc='', rfcCalc='';
+
+function calcular(){
+  const nom=document.getElementById('fNom').value.trim();
+  const pat=document.getElementById('fPat').value.trim();
+  const mat=document.getElementById('fMat').value.trim();
+  const fec=document.getElementById('fFec').value.trim();
+  const sex=document.getElementById('fSex').value;
+  const est=document.getElementById('fEst').value;
+  if(!nom||!pat){ toast('Nombre y Apellido Paterno son obligatorios','err'); return; }
+  if(fec.length!==10){ toast('Escribe la fecha completa (dd/mm/aaaa)','err'); return; }
+  curpCalc=generarCURP(nom,pat,mat,fec,sex,est);
+  rfcCalc =generarRFC(nom,pat,mat,fec);
+  document.getElementById('resCURP').textContent=curpCalc;
+  document.getElementById('resRFC').textContent=rfcCalc;
+}
+
+function nuevo(){
+  editId=null; curpCalc=''; rfcCalc='';
+  ['fNom','fPat','fMat','fFec'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fSex').value='Hombre';
+  document.getElementById('fEst').value='CIUDAD DE MEXICO';
+  document.getElementById('resCURP').textContent='—';
+  document.getElementById('resRFC').textContent='—';
+  document.getElementById('fNom').focus();
+}
+
+function guardar(){
+  if(!curpCalc){ toast('Primero calcula el CURP y RFC','err'); return; }
+  const db=getDB();
+  const now=new Date();
+  const fechaReg=`${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getFullYear()} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+  const reg={
+    id: editId || Date.now(),
+    nombre: document.getElementById('fNom').value.trim(),
+    paterno: document.getElementById('fPat').value.trim(),
+    materno: document.getElementById('fMat').value.trim(),
+    fecha:   document.getElementById('fFec').value.trim(),
+    sexo:    document.getElementById('fSex').value==='Hombre'?'H':'M',
+    estado:  document.getElementById('fEst').value,
+    curp:    curpCalc, rfc: rfcCalc, fechaReg
+  };
+  if(editId){
+    const idx=db.findIndex(r=>r.id===editId);
+    if(idx>=0){ db[idx]=reg; saveDB(db); toast('Registro actualizado','ok'); }
+  } else {
+    db.unshift(reg); saveDB(db); toast('Registro guardado','ok');
+  }
+  nuevo(); cargarLista();
+}
+
+// ============================================================
+// REGISTROS
+// ============================================================
+function cargarLista(){
+  renderLista(getDB());
+  document.getElementById('busInput').value='';
+}
+
+function buscar(){
+  const txt=document.getElementById('busInput').value.trim().toUpperCase();
+  const db=getDB();
+  const res=txt?db.filter(r=>
+    (r.nombre+' '+r.paterno+' '+r.materno).toUpperCase().includes(txt)||
+    r.curp.toUpperCase().includes(txt)||
+    r.rfc.toUpperCase().includes(txt)
+  ):db;
+  renderLista(res, txt?`${res.length} de ${db.length} registros`:'');
+}
+
+function renderLista(data, label=''){
+  const cont=document.getElementById('listaReg');
+  const cnt=document.getElementById('contador');
+  cnt.textContent=label||`Total: ${data.length} registros`;
+  if(!data.length){
+    cont.innerHTML='<div class="empty"><div class="ico">📭</div><div>Sin registros</div></div>';
+    return;
+  }
+  cont.innerHTML=data.map(r=>{
+    const ini=(r.nombre?r.nombre[0]:'')+(r.paterno?r.paterno[0]:'');
+    return `<div class="reg-item">
+      <div class="reg-av">${ini.toUpperCase()}</div>
+      <div class="reg-info">
+        <div class="reg-name">${r.nombre} ${r.paterno} ${r.materno}</div>
+        <div class="reg-curp">CURP: ${r.curp}</div>
+        <div class="reg-rfc">RFC:  ${r.rfc}</div>
+        <div class="reg-fecha">${r.fechaReg}</div>
+      </div>
+      <div class="reg-btns">
+        <button class="ico-btn edit" onclick="editarReg(${r.id})">✏️</button>
+        <button class="ico-btn del"  onclick="confirmarElim(${r.id},'${r.nombre} ${r.paterno}')">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function editarReg(id){
+  const r=getDB().find(x=>x.id===id);
+  if(!r) return;
+  editId=id;
+  document.getElementById('fNom').value=r.nombre;
+  document.getElementById('fPat').value=r.paterno;
+  document.getElementById('fMat').value=r.materno;
+  document.getElementById('fFec').value=r.fecha;
+  document.getElementById('fSex').value=r.sexo==='H'?'Hombre':'Mujer';
+  document.getElementById('fEst').value=r.estado;
+  curpCalc=r.curp; rfcCalc=r.rfc;
+  document.getElementById('resCURP').textContent=r.curp;
+  document.getElementById('resRFC').textContent=r.rfc;
+  showTab('captura', document.querySelectorAll('.tab')[0]);
+  document.querySelectorAll('.tab')[0].classList.add('active');
+  document.querySelectorAll('.tab')[1].classList.remove('active');
+  toast('Registro cargado — modifica y guarda','ok');
+}
+
+let elimId=null;
+function confirmarElim(id,nombre){
+  elimId=id;
+  document.getElementById('modalMsg').textContent=`¿Eliminar a ${nombre}?`;
+  document.getElementById('modalElim').classList.add('show');
+  document.getElementById('btnConfirmElim').onclick=()=>{ doEliminar(); };
+}
+function closeModal(){ document.getElementById('modalElim').classList.remove('show'); }
+function doEliminar(){
+  const db=getDB().filter(r=>r.id!==elimId);
+  saveDB(db); closeModal(); cargarLista(); toast('Registro eliminado','ok');
+}
+
+// ============================================================
+// EXPORTAR / RESPALDAR / RESTAURAR
+// ============================================================
+function exportarCSV(){
+  const db=getDB();
+  if(!db.length){ toast('No hay registros','err'); return; }
+  let csv='ID,Nombre,Paterno,Materno,Fecha,Sexo,Estado,CURP,RFC,Registro\n';
+  db.forEach(r=>{
+    csv+=`${r.id},"${r.nombre}","${r.paterno}","${r.materno}","${r.fecha}","${r.sexo}","${r.estado}","${r.curp}","${r.rfc}","${r.fechaReg}"\n`;
+  });
+  descargar('CURP_RFC_'+fecha()+'.csv', csv, 'text/csv');
+  toast('CSV exportado','ok');
+}
+
+function respaldar(){
+  const data={v:1,db:getDB(),ts:new Date().toISOString()};
+  descargar('respaldo_ifmx_'+fecha()+'.json', JSON.stringify(data,null,2), 'application/json');
+  toast('Respaldo guardado','ok');
+}
+
+function restaurar(){ document.getElementById('fileRestore').click(); }
+
+function doRestaurar(inp){
+  const file=inp.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(!data.db||!Array.isArray(data.db)) throw new Error();
+      saveDB(data.db); cargarLista();
+      toast(`${data.db.length} registros restaurados`,'ok');
+    }catch{ toast('Archivo de respaldo inválido','err'); }
+  };
+  reader.readAsText(file);
+  inp.value='';
+}
+
+function descargar(nombre,contenido,tipo){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([contenido],{type:tipo}));
+  a.download=nombre; a.click();
+}
+
+function fecha(){
+  const n=new Date();
+  return `${n.getFullYear()}${(n.getMonth()+1).toString().padStart(2,'0')}${n.getDate().toString().padStart(2,'0')}`;
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+let toastTimer;
+function toast(msg,tipo=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast show'+(tipo?' '+tipo:'');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.className='toast',2800);
+}
+</script>
+</body>
+</html>
